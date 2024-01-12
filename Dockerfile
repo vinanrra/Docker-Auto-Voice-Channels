@@ -5,27 +5,21 @@ ENV HEARTBEAT_TIMEOUT=60
 ENV RDY_MESSAGE=false
 ENV AWS=false
 
-RUN apt-get update &&\
-    apt-get -y install curl unzip &&\
-    curl https://codeload.github.com/gregzaal/Auto-Voice-Channels/zip/master -o avc.zip &&\
-    unzip avc.zip &&\
-    mv Auto-Voice-Channels-master AutoVoiceChannels &&\
-    apt-get -y remove curl unzip &&\
-    rm avc.zip 
-    
+RUN apt-get update && \
+    apt-get -y install curl unzip build-essential && \
+    curl --progress-bar -o /tmp/avc.zip https://codeload.github.com/gregzaal/Auto-Voice-Channels/zip/master && \
+    unzip /tmp/avc.zip -d /tmp && \
+    mv /tmp/Auto-Voice-Channels-master /AutoVoiceChannels && \
+    pip install -r /AutoVoiceChannels/requirements.txt && \
+    python -m pip install --upgrade urllib3==2.1.0 requests==2.31.0 discord.py[voice]==1.7.0 && \
+    apt-get -y remove curl unzip build-essential && \
+    apt clean && \
+    rm -rf \
+        /tmp/* \
+        /var/lib/apt/lists/* \
+        /var/tmp/*
 
 WORKDIR /AutoVoiceChannels
-
-RUN apt-get -y install build-essential &&\
-    pip install -r /AutoVoiceChannels/requirements.txt &&\
-    apt-get -y remove build-essential
-    
-# Clear unused files
-RUN apt clean && \
-    rm -rf \
-	/tmp/* \
-	/var/lib/apt/lists/* \
-	/var/tmp/*
 
 COPY startAVC.sh startAVC.sh
 
